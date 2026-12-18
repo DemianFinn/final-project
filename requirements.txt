@@ -1,0 +1,5 @@
+-r requirements-starter.txt
+sqlalchemy[asyncio]>=2,<3
+asyncpg
+alembic
+pydantic-settings
