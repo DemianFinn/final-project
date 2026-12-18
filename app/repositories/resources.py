@@ -1,7 +1,7 @@
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Resource
+from app.models import Resource, Booking
 
 
 class ResourceRepository:
@@ -39,3 +39,18 @@ class ResourceRepository:
         )
 
         return list(result.scalars().all()), total
+    async def get_booked_intervals(
+        self, resource_id, starts_at, ends_at
+    ):
+        result = await self.session.execute(
+            select(Booking)
+            .where(
+                Booking.resource_id == resource_id,
+                Booking.status.in_(("pending", "confirmed")),
+                Booking.starts_at < ends_at,
+                Booking.ends_at > starts_at
+            )
+            .order_by(Booking.starts_at)
+        )
+
+        return list(result.scalars().all())

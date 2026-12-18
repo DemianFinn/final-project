@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Query, Path, Response
-
+from datetime import date
+from app.schemas import AvailabilityResponse
 from app.dependencies import get_current_user, get_resource_service
 from app.services.resources import ResourceService
 from app.schemas import (
@@ -44,3 +45,15 @@ async def get_resource(
     service: ResourceService = Depends(get_resource_service)
 ):
     return await service.get(resource_id)
+
+@router.get(
+    "/{resource_id}/availability",
+    response_model=AvailabilityResponse
+)
+async def get_availability(
+    resource_id: int = Path(ge=1),
+    day: date = Query(..., alias="date"),
+    user=Depends(get_current_user),
+    service: ResourceService = Depends(get_resource_service)
+):
+    return await service.availability(resource_id, day)

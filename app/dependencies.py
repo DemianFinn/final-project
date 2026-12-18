@@ -1,9 +1,8 @@
+from fastapi import Request
 import jwt
-
 from fastapi import Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.database import get_session
 from app.security import decode_token
 from app.repositories.users import UserRepository
@@ -46,9 +45,11 @@ from app.services.bookings import BookingService
 
 
 def get_booking_service(
+    request: Request,
     session: AsyncSession = Depends(get_session)
 ):
     return BookingService(
         BookingRepository(session),
-        ResourceRepository(session)
+        ResourceRepository(session),
+        request.app.state.calendar
     )

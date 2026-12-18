@@ -1,19 +1,47 @@
+import asyncio
+import httpx
+from contextlib import asynccontextmanager, suppress
+from app.config import settings
+from app.calendar_client import CalendarClient
+from app.tasks import expire_bookings
+from app.database import engine
 from app.routers import bookings
-
 from app.errors import ConflictError, BookingValidationError, InvalidRequestError
-
 from uuid import uuid4
 from app.routers import resources
 from app.errors import ForbiddenError, NotFoundError
-
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-
 from app.routers import auth
 from app.errors import UnauthorizedError
 
-app = FastAPI(title="Meeting Room Booking API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with httpx.AsyncClient(
+        base_url=settings.calendar_base_url.rstrip("/") + "/",
+        timeout=httpx.Timeout(2.0, connect=1.0)
+    ) as client:
+
+        app.state.calendar = CalendarClient(client)
+
+        task = asyncio.create_task(expire_bookings())
+
+        try:
+            yield
+        finally:
+            task.cancel()
+
+            with suppress(asyncio.CancelledError):
+                await task
+
+            await engine.dispose()
+
+
+app = FastAPI(
+    title="Meeting Room Booking API",
+    lifespan=lifespan
+)
 
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(resources.router, prefix="/api/v1")

@@ -1,3 +1,4 @@
+from datetime import date as Date
 from pydantic import AwareDatetime
 from datetime import datetime
 from typing import Literal
@@ -68,3 +69,13 @@ class BookingResponse(BaseModel):
 class BookingList(BaseModel):
     data: list[BookingResponse]
     pagination: Pagination
+
+class AvailabilitySlot(BaseModel):
+    starts_at: datetime
+    ends_at: datetime
+
+
+class AvailabilityResponse(BaseModel):
+    resource_id: int
+    date: Date
+    slots: list[AvailabilitySlot]
