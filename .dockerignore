@@ -1,0 +1,11 @@
+.venv/
+.git/
+.vscode/
+.idea/
+.env
+.env.*
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+tests/

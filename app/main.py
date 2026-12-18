@@ -15,12 +15,14 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from app.routers import auth
 from app.errors import UnauthorizedError
+from app.routers import equipment
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with httpx.AsyncClient(
         base_url=settings.calendar_base_url.rstrip("/") + "/",
-        timeout=httpx.Timeout(2.0, connect=1.0)
+        timeout=httpx.Timeout(2.0, connect=1.0),
     ) as client:
 
         app.state.calendar = CalendarClient(client)
@@ -38,14 +40,12 @@ async def lifespan(app: FastAPI):
             await engine.dispose()
 
 
-app = FastAPI(
-    title="Meeting Room Booking API",
-    lifespan=lifespan
-)
+app = FastAPI(title="Meeting Room Booking API", lifespan=lifespan)
 
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(resources.router, prefix="/api/v1")
 app.include_router(bookings.router, prefix="/api/v1")
+app.include_router(equipment.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["system"])

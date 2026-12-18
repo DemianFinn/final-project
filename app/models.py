@@ -67,3 +67,22 @@ class Booking(Base):
     response_snapshot: Mapped[dict | None] = mapped_column(
         JSON, nullable=True
     )
+
+class Equipment(Base):
+    __tablename__ = "equipment"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "resource_id",
+            "name",
+            name="uq_resource_equipment"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+
+    resource_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("resources.id")
+    )
+
+    name: Mapped[str] = mapped_column(String(50))

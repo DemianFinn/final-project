@@ -53,3 +53,15 @@ def get_booking_service(
         ResourceRepository(session),
         request.app.state.calendar
     )
+
+from app.repositories.equipment import EquipmentRepository
+from app.services.equipment import EquipmentService
+
+
+def get_equipment_service(
+    session: AsyncSession = Depends(get_session)
+):
+    return EquipmentService(
+        EquipmentRepository(session),
+        ResourceRepository(session)
+    )
