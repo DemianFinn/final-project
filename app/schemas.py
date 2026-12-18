@@ -1,3 +1,4 @@
+from pydantic import AwareDatetime
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
@@ -38,4 +39,32 @@ class Pagination(BaseModel):
 
 class ResourceList(BaseModel):
     data: list[ResourceResponse]
+    pagination: Pagination
+
+BookingStatus = Literal["pending", "confirmed", "cancelled"]
+
+
+class CreateBookingRequest(BaseModel):
+    resource_id: int = Field(ge=1)
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+    comment: str | None = Field(default=None, max_length=500)
+
+
+class BookingResponse(BaseModel):
+    id: int
+    resource_id: int
+    user_id: int
+    starts_at: datetime
+    ends_at: datetime
+    status: BookingStatus
+    comment: str | None
+    created_at: datetime
+    calendar_data_stale: bool = False
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BookingList(BaseModel):
+    data: list[BookingResponse]
     pagination: Pagination

@@ -1,3 +1,4 @@
+from sqlalchemy import JSON, UniqueConstraint
 from datetime import datetime
 
 from sqlalchemy import (
@@ -33,7 +34,13 @@ class Resource(Base):
 
 class Booking(Base):
     __tablename__ = "bookings"
-
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "idempotency_key",
+            name="uq_booking_idempotency"
+        ),
+    )
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     resource_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("resources.id")
@@ -49,3 +56,14 @@ class Booking(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     calendar_data_stale: Mapped[bool] = mapped_column(Boolean, default=False)
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(36), nullable=True
+    )
+
+    request_hash: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
+    )
+
+    response_snapshot: Mapped[dict | None] = mapped_column(
+        JSON, nullable=True
+    )

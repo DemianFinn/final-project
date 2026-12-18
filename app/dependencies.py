@@ -40,3 +40,15 @@ def get_resource_service(
     session: AsyncSession = Depends(get_session)
 ):
     return ResourceService(ResourceRepository(session))
+
+from app.repositories.bookings import BookingRepository
+from app.services.bookings import BookingService
+
+
+def get_booking_service(
+    session: AsyncSession = Depends(get_session)
+):
+    return BookingService(
+        BookingRepository(session),
+        ResourceRepository(session)
+    )
