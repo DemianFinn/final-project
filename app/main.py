@@ -1,0 +1,87 @@
+from uuid import uuid4
+from app.routers import resources
+from app.errors import ForbiddenError, NotFoundError
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+
+from app.routers import auth
+from app.errors import UnauthorizedError
+
+app = FastAPI(title="Meeting Room Booking API")
+
+app.include_router(auth.router, prefix="/api/v1")
+app.include_router(resources.router, prefix="/api/v1")
+
+
+@app.get("/api/v1/health", tags=["system"])
+async def health():
+    return {"status": "ok"}
+
+
+@app.exception_handler(UnauthorizedError)
+async def unauthorized_handler(request: Request, exc: UnauthorizedError):
+    return JSONResponse(
+        status_code=401,
+        content={
+            "error": {
+                "code": "UNAUTHORIZED",
+                "message": str(exc),
+                "details": [],
+                "request_id": str(uuid4()),
+            }
+        },
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(request: Request, exc: RequestValidationError):
+    details = [
+        {
+            "field": str(error["loc"][-1]),
+            "issue": error["type"],
+            "message": error["msg"],
+        }
+        for error in exc.errors()
+    ]
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Некорректные данные запроса",
+                "details": details,
+                "request_id": str(uuid4()),
+            }
+        },
+    )
+@app.exception_handler(ForbiddenError)
+async def forbidden_handler(request: Request, exc: ForbiddenError):
+    return JSONResponse(
+        status_code=403,
+        content={
+            "error": {
+                "code": "FORBIDDEN",
+                "message": str(exc),
+                "details": [],
+                "request_id": str(uuid4())
+            }
+        }
+    )
+
+
+@app.exception_handler(NotFoundError)
+async def not_found_handler(request: Request, exc: NotFoundError):
+    return JSONResponse(
+        status_code=404,
+        content={
+            "error": {
+                "code": "NOT_FOUND",
+                "message": str(exc),
+                "details": [],
+                "request_id": str(uuid4())
+            }
+        }
+    )

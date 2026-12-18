@@ -3,3 +3,5 @@ sqlalchemy[asyncio]>=2,<3
 asyncpg
 alembic
 pydantic-settings
+PyJWT
+pwdlib[argon2]
